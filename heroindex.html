@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SIIS — South American Innovations & Inventions Showcase: Sigma Adventure</title>
+<meta name="description" content="Guide Lucho the llama to discover Quipu, Technology, Agriculture, and Medicine & Botany in a fast, polished, non-quiz adventure." />
+<style>
+  :root{
+    --bg1:#0b142b; --bg2:#081022; --ink:#eaf0ff; --acc:#5bc0be; --pri:#ff6a00; --ok:#3cd182; --mut:#9aa3b2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:radial-gradient(1200px 600px at 60% -10%,#132448 0%,var(--bg1) 50%,var(--bg2) 100%);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
+  a{color:inherit;text-decoration:none}
+  /* Header */
+  header{position:sticky;top:0;z-index:20;background:rgba(10,16,35,0.7);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.08)}
+  .nav{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900}
+  .logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:conic-gradient(from 0deg,#ef476f,#ff6a00,#ffd166,#06d6a0,#118ab2,#ef476f)}
+  nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  nav a{padding:8px 12px;border-radius:10px}
+  nav a:hover{background:rgba(255,255,255,0.06)}
+  /* Hero */
+  .hero{position:relative;overflow:hidden}
+  .hero-inner{max-width:1100px;margin:0 auto;padding:46px 16px 22px;display:grid;grid-template-columns:1.2fr 0.8fr;gap:22px;align-items:center}
+  .title{font-size:clamp(28px,5vw,52px);line-height:1.05;margin:0 0 8px}
+  .subtitle{opacity:0.9;margin:0 0 14px}
+  .cta{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{border:none;cursor:pointer;padding:12px 16px;border-radius:12px;font-weight:800;letter-spacing:0.3px}
+  .btn.primary{background:linear-gradient(135deg,#ef476f,#ff6a00);color:white;box-shadow:0 10px 30px rgba(242,84,91,0.25)}
+  .btn.ghost{background:transparent;color:var(--acc);border:1px solid rgba(255,255,255,0.25)}
+  .mascot-card{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:14px;box-shadow:0 10px 35px rgba(0,0,0,0.25)}
+  .mascot-bob{animation:bob 3s ease-in-out infinite}
+  .speech{margin-top:8px;font-size:14px;opacity:0.9}
+  .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.18),transparent)}
+  /* HUD + Canvas */
+  #play{padding:18px 0 50px}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+  .hud{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);padding:8px 12px;border-radius:999px;font-size:14px}
+  .badge .dot{width:10px;height:10px;border-radius:50%;background:#8a8f9f}
+  .badge.done .dot{background:var(--ok)}
+  .metrics{opacity:0.9;font-size:14px}
+  .canvas-wrap{position:relative;border:1px solid rgba(255,255,255,0.12);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#0d1a34,#081227);box-shadow:0 16px 40px rgba(0,0,0,0.35)}
+  canvas{display:block;width:100%;height:auto;touch-action:none}
+  .overlay-tip{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.1);padding:8px 10px;border-radius:10px;font-size:13px}
+  /* Controls */
+  .controls{display:none}
+  @media(max-width:900px){
+    .controls{display:grid;grid-template-columns:repeat(3,64px);gap:6px;position:absolute;right:10px;bottom:10px}
+    .controls button{width:64px;height:64px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.35);color:#fff;font-weight:800;font-size:20px}
+    .controls .up{grid-column:2}
+    .controls .left{grid-column:1}
+    .controls .right{grid-column:3}
+    .controls .down{grid-column:2}
+  }
+  /* Sections */
+  #about{max-width:1100px;margin:0 auto;padding:28px 16px;opacity:0.95}
+  /* Modals */
+  .modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,0.6);z-index:60;padding:20px}
+  .modal.show{display:grid;animation:f-in 280ms ease}
+  .dialog{background:linear-gradient(180deg,rgba(28,37,65,1),rgba(20,27,50,1));border:1px solid rgba(255,255,255,0.15);border-radius:18px;max-width:720px;width:100%;padding:18px}
+  .dialog h3{margin:0 0 8px}
+  .dialog .body{opacity:0.95}
+  .dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+  .dialog .actions .btn{padding:10px 14px;border-radius:10px}
+  .stars{display:flex;gap:8px;font-size:26px;cursor:pointer}
+  .stars span{filter:grayscale(100%);opacity:0.7;transition:0.15s}
+  .stars span.active{filter:none;opacity:1;transform:translateY(-2px)}
+  textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:var(--ink);padding:10px;resize:vertical}
+  /* Confetti */
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
+  footer{padding:26px 16px;text-align:center;opacity:0.7}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes f-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand"><div class="logo">🦙</div>SIIS — <span style="color:var(--acc);font-weight:900">Sigma Adventure</span></div>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#play">Play</a>
+      <a href="#about">About</a>
+    </nav>
+  </div>
+</header>
+
+<section id="home" class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1 class="title">Explore South American brilliance — fast, smooth, and show‑ready.</h1>
+      <p class="subtitle">Guide Lucho the llama to discover: Quipu, Technological Innovations, Agricultural Contributions, and Medicine & Botany. No quizzes — just discovery.</p>
+      <div class="cta">
+        <a class="btn primary" href="#play">Start Adventure</a>
+        <a class="btn ghost" href="#about">What’s inside</a>
+      </div>
+    </div>
+    <div class="mascot-card">
+      <div class="mascot-bob" aria-hidden="true" title="Lucho the Llama">
+        <svg width="100%" height="120" viewBox="0 0 260 140" role="img" aria-label="Llama mascot">
+          <defs>
+            <linearGradient id="fur" x1="0" x2="1"><stop offset="0%" stop-color="#f7e7cf"/><stop offset="100%" stop-color="#f0d7b3"/></linearGradient>
+            <linearGradient id="poncho" x1="0" x2="1"><stop offset="0%" stop-color="#ef476f"/><stop offset="100%" stop-color="#ffd166"/></linearGradient>
+          </defs>
+          <g transform="translate(10,10)">
+            <ellipse cx="80" cy="84" rx="50" ry="34" fill="url(#fur)" />
+            <rect x="110" y="40" width="70" height="46" rx="10" fill="url(#poncho)"/>
+            <circle cx="170" cy="40" r="12" fill="#f7e7cf"/>
+            <circle cx="175" cy="38" r="3" fill="#333"/>
+            <path d="M165 28 q10 -24 16 0" stroke="#f7e7cf" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <circle cx="120" cy="90" r="10" fill="#333"/>
+            <circle cx="55" cy="90" r="10" fill="#333"/>
+          </g>
+        </svg>
+      </div>
+      <div class="speech">Use <strong>Arrow keys</strong> or <strong>WASD</strong>. On mobile, tap the on‑screen arrows. Collect all 4 artifacts to finish.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="play">
+  <div class="wrap">
+    <div class="hud">
+      <div class="badges" id="badges">
+        <div class="badge" data-key="quipu"><span class="dot"></span> 🧶 Quipu</div>
+        <div class="badge" data-key="tech"><span class="dot"></span> ⚙️ Tech Innovations</div>
+        <div class="badge" data-key="agri"><span class="dot"></span> 🥔 Agriculture</div>
+        <div class="badge" data-key="botany"><span class="dot"></span> 🌿 Medicine & Botany</div>
+      </div>
+      <div class="metrics" id="metrics">Time: 0s • Distance: 0m</div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="game" width="960" height="540" aria-label="SIIS Sigma Adventure"></canvas>
+      <div class="overlay-tip">Follow the glow. Collect all 4 artifacts. 💫</div>
+
+      <div class="controls" id="controls">
+        <button class="up" aria-label="Move up">▲</button>
+        <button class="left" aria-label="Move left">◀</button>
+        <button class="right" aria-label="Move right">▶</button>
+        <button class="down" aria-label="Move down">▼</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <h2>About SIIS Sigma Adventure</h2>
+  <p>Built for quick, reliable showcasing at events. Single file, offline‑ready, keyboard and touch friendly. Discover:</p>
+  <ul>
+    <li><strong>Quipu:</strong> Knotted-string records encoding accounts and data.</li>
+    <li><strong>Technological innovations:</strong> Rope bridges, precision stonework, ingenious water systems.</li>
+    <li><strong>Agriculture:</strong> Terraces, frost strategies, potato and quinoa.</li>
+    <li><strong>Medicine & botany:</strong> Cinchona (quinine) and deep ethnobotanical knowledge.</li>
+  </ul>
+</section>
+
+<!-- Artifact Info Modal -->
+<div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+  <div class="dialog">
+    <h3 id="infoTitle">Artifact discovered!</h3>
+    <div class="body" id="infoBody">Details here…</div>
+    <div class="actions"><button class="btn ghost" id="closeInfo">Continue</button></div>
+  </div>
+</div>
+
+<!-- Feedback Modal -->
+<div class="modal" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+  <div class="dialog">
+    <h3 id="fbTitle">Thanks for exploring SIIS!</h3>
+    <div class="body">
+      <p>How was the experience? Your feedback helps us improve.</p>
+      <div class="stars" id="stars" aria-label="Rate from 1 to 5">
+        <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+      </div>
+      <p style="margin:10px 0 6px"><strong>Comments</strong></p>
+      <textarea id="fbText" placeholder="Share your thoughts…"></textarea>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" id="laterBtn">Close</button>
+      <button class="btn primary" id="submitFb">Submit Feedback</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+<footer>© SIIS — South American Innovations & Inventions Showcase</footer>
+
+<script>
+(function(){
+  // Canvas
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // Confetti overlay
+  const confettiCanvas = document.getElementById('confetti');
+  const cctx = confettiCanvas.getContext('2d');
+  function sizeConfetti(){confettiCanvas.width=innerWidth;confettiCanvas.height=innerHeight;}
+  sizeConfetti(); addEventListener('resize', sizeConfetti);
+
+  // HUD elements
+  const metricsEl = document.getElementById('metrics');
+  const badges = document.getElementById('badges').querySelectorAll('.badge');
+  const infoModal = document.getElementById('infoModal');
+  const infoBody = document.getElementById('infoBody');
+  const closeInfo = document.getElementById('closeInfo');
+  const feedbackModal = document.getElementById('feedbackModal');
+  const submitFb = document.getElementById('submitFb');
+  const laterBtn = document.getElementById('laterBtn');
+  const stars = document.getElementById('stars').querySelectorAll('span');
+  const fbText = document.getElementById('fbText');
+
+  // Input
+  const input = {up:false,down:false,left:false,right:false};
+  addEventListener('keydown', (e) => {
+    const k = e.code || e.key;
+    if (['ArrowUp','KeyW','w','W'].includes(k)) { input.up = true; e.preventDefault(); }
+    if (['ArrowDown','KeyS','s','S'].includes(k)) { input.down = true; e.preventDefault(); }
+    if (['ArrowLeft','KeyA','a','A'].includes(k)) { input.left = true; e.preventDefault(); }
+    if (['ArrowRight','KeyD','d','D'].includes(k)) { input.right = true; e.preventDefault(); }
+  });
+  addEventListener('keyup', (e) => {
+    const k = e.code || e.key;
+    if (['ArrowUp','KeyW','w','W'].includes(k)) input.up = false;
+    if (['ArrowDown','KeyS','s','S'].includes(k)) input.down = false;
+    if (['ArrowLeft','KeyA','a','A'].includes(k)) input.left = false;
+    if (['ArrowRight','KeyD','d','D'].includes(k)) input.right = false;
+  });
+
+  // Touch controls
+  const controls = document.getElementById('controls');
+  controls.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('touchstart',e=>{
+      const c=e.target.classList;
+      if(c.contains('up')) input.up=true;
+      if(c.contains('down')) input.down=true;
+      if(c.contains('left')) input.left=true;
+      if(c.contains('right')) input.right=true;
+    }, {passive:false});
+    btn.addEventListener('touchend',()=>{input.up=input.down=input.left=input.right=false;});
+  });
+
+  // World
+  const world = {width: 1600, height: 1000, t:0, startedAt:0, distance:0, done:false, collected:{}};
+  const player = {x: W/2, y: H/2, vx:0, vy:0, speed:0.32, max:3.2, friction:0.88, r:18};
+  const camera = {x: player.x, y: player.y};
+
+  // Artifacts — arranged near start so you see them quickly
+  const artifacts = [
+    {key:'quipu',  emoji:'🧶', color:'#ffd166', info:'Quipu — Knotted-string records used by the Inca for accounts, harvests, and census.', x: player.x+120, y: player.y},
+    {key:'tech',   emoji:'⚙️', color:'#06d6a0', info:'Technological innovations — Rope bridges, precision stonework, and ingenious water systems.', x: player.x-140, y: player.y},
+    {key:'agri',   emoji:'🥔', color:'#ef476f', info:'Agriculture — Terraces, frost strategies, and crops like potato and quinoa.', x: player.x, y: player.y-110},
+    {key:'botany', emoji:'🌿', color:'#5bc0be', info:'Medicine & Botany — Cinchona (quinine) and deep ethnobotanical knowledge.', x: player.x, y: player.y+130},
+  ];
+  artifacts.forEach(a=>a.collected=false);
+
+  // Particles (tiny fireflies around player)
+  const sparks = new Array(6).fill(0).map((_,i)=>({i}));
+
+  // Confetti
+  let confetti = [];
+  function launchConfetti(){
+    confetti = [];
+    const N=160;
+    for(let i=0;i<N;i++){
+      confetti.push({x:Math.random()*innerWidth,y:-20-Math.random()*200,vx:(Math.random()-0.5)*2,vy:Math.random()*3+2,w:Math.random()*8+4,h:Math.random()*10+6,rot:Math.random()*Math.PI,vr:(Math.random()-0.5)*0.3,color:`hsl(${Math.floor(Math.random()*360)},90%,60%)`});
+    }
+    requestAnimationFrame(confettiTick);
+    setTimeout(()=>confetti=[], 4000);
+  }
+  function confettiTick(){
+    cctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+    confetti.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
+      cctx.save(); cctx.translate(p.x,p.y); cctx.rotate(p.rot);
+      cctx.fillStyle=p.color; cctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); cctx.restore();
+    });
+    if(confetti.length) requestAnimationFrame(confettiTick);
+  }
+
+  // Modals
+  let paused=false;
+  function showInfo(text){ infoBody.textContent=text; infoModal.classList.add('show'); paused=true; }
+  function hideInfo(){ infoModal.classList.remove('show'); paused=false; last=performance.now(); requestAnimationFrame(loop); }
+  closeInfo.addEventListener('click', hideInfo);
+
+  function showFeedback(){
+    feedbackModal.classList.add('show');
+    const prev = Number(localStorage.getItem('siis_rating')||0);
+    stars.forEach(s=>s.classList.toggle('active', Number(s.dataset.v)<=prev));
+    fbText.value = localStorage.getItem('siis_comment')||'';
+  }
+  function hideFeedback(){ feedbackModal.classList.remove('show'); }
+  laterBtn.addEventListener('click', hideFeedback);
+  stars.forEach(s=>s.addEventListener('click',()=>{const v=Number(s.dataset.v); stars.forEach(ss=>ss.classList.toggle('active', Number(ss.dataset.v)<=v));}));
+  submitFb.addEventListener('click', ()=>{const rating = Array.from(stars).filter(s=>s.classList.contains('active')).length; localStorage.setItem('siis_rating', rating); localStorage.setItem('siis_comment', fbText.value.trim()); hideFeedback(); alert('Thank you for your feedback! 🎉');});
+
+  // Utils
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function fmt(ms){return Math.floor(ms/1000)+'s';}
+
+  // HUD
+  function updateHUD(){
+    const count = artifacts.filter(a=>a.collected).length;
+    badges.forEach(b=>{
+      const key=b.getAttribute('data-key');
+      const done=!!artifacts.find(a=>a.key===key)?.collected;
+      b.classList.toggle('done', done);
+    });
+    metricsEl.textContent = `Time: ${world.startedAt?fmt(performance.now()-world.startedAt):'0s'} • Distance: ${Math.floor(world.distance)}m`;
+  }
+
+  // Drawing
+  function drawBackground(){
+    // Sky gradient
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#0d1e3a'); g.addColorStop(1,'#061225');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+    // Parallax silhouettes
+    ctx.fillStyle = '#0a2f4c';
+    ctx.beginPath(); ctx.moveTo(0,H*0.65);
+    for(let x=0;x<=W;x+=80){ ctx.lineTo(x, H*0.65 - Math.sin((x+world.t*0.05)*0.01)*12); }
+    ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = '#0b2740';
+    ctx.beginPath(); ctx.moveTo(0,H*0.78);
+    for(let x=0;x<=W;x+=100){ ctx.lineTo(x, H*0.78 - Math.sin((x+world.t*0.04)*0.008)*16); }
+    ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
+  }
+
+  function drawArtifacts(){
+    artifacts.forEach(it=>{
+      if(it.collected) return;
+      const s = 1 + Math.sin(world.t*0.004 + it.x*0.01)*0.08;
+      ctx.save(); ctx.translate(it.x - (camera.x-W/2), it.y - (camera.y-H/2)); ctx.scale(s,s);
+      ctx.shadowColor = it.color; ctx.shadowBlur = 18;
+      ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='30px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+      ctx.fillText(it.emoji, 0, 0);
+      ctx.restore();
+    });
+  }
+
+  function drawPlayer(){
+    const x = player.x - (camera.x-W/2);
+    const y = player.y - (camera.y-H/2);
+    // shadow
+    ctx.save(); ctx.globalAlpha=0.25; ctx.fillStyle='#000';
+    ctx.beginPath(); ctx.ellipse(x+4, y+18, 16, 8, 0, 0, Math.PI*2); ctx.fill(); ctx.restore();
+    // body
+    ctx.save();
+    const tilt = Math.max(-0.25, Math.min(0.25, player.vx*0.04));
+    ctx.translate(x,y); ctx.rotate(tilt);
+    ctx.shadowColor = '#5bc0be'; ctx.shadowBlur = 16;
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='44px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+    ctx.fillText('🦙',0,0);
+    ctx.restore();
+    // fireflies
+    ctx.save(); ctx.globalAlpha=0.35; ctx.fillStyle='#5bc0be';
+    sparks.forEach((sp,i)=>{ const a = world.t*0.002 + i; ctx.beginPath(); ctx.arc(x + Math.cos(a+i)*18, y + Math.sin(a*1.2+i)*18, 2, 0, Math.PI*2); ctx.fill(); });
+    ctx.restore();
+  }
+
+  // Game loop
+  let last = performance.now();
+  function loop(t){
+    if(paused) return;
+    const dt = t - last; last = t; world.t += dt;
+
+    if(world.startedAt===0 && (input.up||input.down||input.left||input.right)) world.startedAt = performance.now();
+
+    // Movement
+    const a = player.speed * dt;
+    if(input.up) player.vy -= a;
+    if(input.down) player.vy += a;
+    if(input.left) player.vx -= a;
+    if(input.right) player.vx += a;
+
+    // Clamp speed + friction
+    const sp = Math.hypot(player.vx, player.vy);
+    if(sp>player.max){ player.vx *= player.max/sp; player.vy *= player.max/sp; }
+    player.vx *= player.friction; player.vy *= player.friction;
+
+    // Move and bounds
+    const ox = player.x, oy = player.y;
+    player.x = clamp(player.x + player.vx, player.r, world.width - player.r);
+    player.y = clamp(player.y + player.vy, player.r, world.height - player.r);
+    world.distance += Math.hypot(player.x-ox, player.y-oy)/110;
+
+    // Camera follow
+    camera.x += (player.x - camera.x) * 0.12;
+    camera.y += (player.y - camera.y) * 0.12;
+
+    // Collect artifacts
+    for(const it of artifacts){
+      if(it.collected) continue;
+      if(Math.hypot(player.x - it.x, player.y - it.y) < player.r + 22){
+        it.collected = true; world.collected[it.key]=true;
+        showInfo(it.info);
+        miniConfettiAt(it.x, it.y);
+      }
+    }
+
+    // Finish
+    if(!world.done && artifacts.every(a=>a.collected)){
+      world.done = true; updateHUD(); launchConfetti(); setTimeout(showFeedback, 600);
+    }
+
+    // Render
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  function render(){
+    drawBackground();
+    drawArtifacts();
+    drawPlayer();
+    updateHUD();
+  }
+
+  function miniConfettiAt(wx,wy){
+    const x = wx - (camera.x-W/2), y = wy - (camera.y-H/2);
+    for(let i=0;i<20;i++){
+      ctx.save(); ctx.fillStyle=`hsl(${Math.floor(Math.random()*360)},90%,60%)`; ctx.globalAlpha=0.9;
+      const ang = Math.random()*Math.PI*2, d = Math.random()*22+6;
+      ctx.fillRect(x + Math.cos(ang)*d, y + Math.sin(ang)*d, 3, 3); ctx.restore();
+    }
+  }
+
+  // Start
+  render();
+  requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
